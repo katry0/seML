@@ -28,7 +28,7 @@ impl<T: FloatType> NeuronMathOperations<T> for LogisticMathOperations {
 		for (params, result) in dataset.iter() {
 			let prediction = neuron.predict(params);
 			let result = T::from_u8(*result as u8);
-			error = result * prediction.ln() + (T::ONE - result) * (T::ONE - prediction.ln());
+			error -= result * prediction.ln() + (T::ONE - result) * (T::ONE - prediction).ln();
 		}
 		return error / T::from_usize(dataset.len());
 	}
