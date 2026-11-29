@@ -20,13 +20,12 @@ pub trait NumericType:
 	+ DivAssign<Self> + Div<Self, Output = Self>
 	+ SubAssign<Self> + Sub<Self, Output = Self>
 	+ MulAssign<Self> + Mul<Self, Output = Self>
-	+ PartialOrd + Sum + Neg<Output = Self>
+	+ PartialOrd + Sum
 	{
 		fn from_u8(value: u8) -> Self;
 		fn from_f64(value: f64) -> Self;
 		fn from_usize(value: usize) -> Self;
 		fn cmp(&self, v: Self) -> Ordering;
-		fn abs(&self) -> Self;
 	}
 
 macro_rules! impl_numeric {
@@ -37,8 +36,6 @@ macro_rules! impl_numeric {
 				const ONE: Self = 1 as Self;
 			}
 			impl NumericType for $t {
-				fn abs(&self) -> Self {
-				}
 				fn from_f64(value: f64) -> Self {
 					return value as Self;
 				}

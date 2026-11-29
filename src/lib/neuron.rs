@@ -49,8 +49,8 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 		return self.predict(inputs) >= threshold;
 	}
 
-	pub fn loss(&self, dataset: &[DataRow<T, M::Result>], lambda: T) -> T {
-		return self.loss_data(dataset) + self.loss_reg(lambda);
+	pub fn loss(&self, dataset: &[DataRow<T, M::Result>], lambda_l1: T, lambda_l2: T) -> T {
+		return self.loss_data(dataset) + self.loss_reg(lambda_l1, lambda_l2);
 	}
 
 	pub fn loss_data(&self, dataset: &[DataRow<T, M::Result>]) -> T {
@@ -62,7 +62,7 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 			lambda_l2 / T::from_f64(2.0) * self.weights.iter().map(|w| * w* *w).sum()
 			+ lambda_l1 * self.weights.iter().map(|w| {
 				if *w > T::ZERO {*w}
-				else {-*w}
+				else {T::ZERO - *w}
 			}).sum()
 		};
 	}
