@@ -36,6 +36,10 @@ fn run(dataset: &DataSet<f64, f64>, scaler: &StandardScaler<f64>, epochs: u64, l
 	println!("bias: {}", b);
 	println!("training loss: {}", neuron.loss(dataset.training_data()));
 	println!("validation loss: {}", neuron.loss(dataset.validation_data()));
+	println!(
+    "L2 norm: {}",
+    neuron.weights().iter().map(|w| w.powi(2)).sum::<f64>().sqrt()
+	);
 	println!("\n\n\n");
 }
 
