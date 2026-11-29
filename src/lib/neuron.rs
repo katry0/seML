@@ -49,8 +49,24 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 		return self.predict(inputs) >= threshold;
 	}
 
-	pub fn loss(&self, dataset: &[DataRow<T, M::Result>]) -> T {
+	pub fn loss(&self, dataset: &[DataRow<T, M::Result>], lambda: T) -> T {
+		return self.loss_data(dataset) + self.loss_reg(lambda);
+	}
+
+	pub fn loss_data(&self, dataset: &[DataRow<T, M::Result>]) -> T {
 		return self.math.loss(self, dataset);
+	}
+
+	pub fn loss_reg(&self, lambda: T) -> T {
+		return lambda / T::from_f64(2.0) * self.weights.iter().map(|w| * w* *w).sum();
+	}
+
+	pub fn delta_reg(&self, lambda: T) -> Vec<T> {
+		let mut deltas = Vec::with_capacity(self.weights.len());
+		for w in self.weights.iter() {
+			deltas.push(lambda * *w);
+		}
+		return deltas;
 	}
 
 	pub fn train(&mut self, dataset: &[DataRow<T, M::Result>], epochs: u64, learning_rate: T) {

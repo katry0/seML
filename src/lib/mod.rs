@@ -5,6 +5,7 @@ pub mod neuron;
 pub mod scaler;
 
 use std::cmp::Ordering;
+use std::iter::Sum;
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 
 
@@ -19,7 +20,7 @@ pub trait NumericType:
 	+ DivAssign<Self> + Div<Self, Output = Self>
 	+ SubAssign<Self> + Sub<Self, Output = Self>
 	+ MulAssign<Self> + Mul<Self, Output = Self>
-	+ PartialOrd
+	+ PartialOrd + Sum
 	{
 		fn from_u8(value: u8) -> Self;
 		fn from_f64(value: f64) -> Self;
