@@ -11,13 +11,13 @@ impl LogisticMathOperations {
 		}
 		else {
 			let exp = value.exp();
-			return T::ONE / (T::ONE + exp);
+			return exp / (T::ONE + exp);
 		}
 	}
 }
 
 impl<T: FloatType> NeuronMathOperations<T> for LogisticMathOperations {
-	type Result = T;
+	type Result = bool;
 
 	fn predict(&self, neuron: &GeneralNeuron<T, Self>, inputs: &[T]) -> T {
 		return Self::sigmoid(neuron.logit(inputs));
@@ -26,9 +26,11 @@ impl<T: FloatType> NeuronMathOperations<T> for LogisticMathOperations {
 	fn loss(&self, neuron: &GeneralNeuron<T, Self>, dataset: &[(Vec<T>, Self::Result)]) -> T {
 		let mut error = T::ZERO;
 		for (params, result) in dataset.iter() {
-			error += (neuron.predict(params) - *result).powi(2);
+			let prediction = neuron.predict(params);
+			let result = T::from_u8(*result as u8);
+			error = result * prediction.ln() + (T::ONE - result) * (T::ONE - prediction.ln());
 		}
-		return error;
+		return error / T::from_usize(dataset.len());
 	}
 
 	fn deltas(&self, neuron: &GeneralNeuron<T, Self>, dataset: &[(Vec<T>, Self::Result)]) -> (Vec<T>, T) {
@@ -36,7 +38,7 @@ impl<T: FloatType> NeuronMathOperations<T> for LogisticMathOperations {
 		let mut delta_weights = vec![T::ZERO; dataset[0].0.len()];
 
 		for (parameters, result) in dataset.iter() {
-			let error = neuron.predict(parameters) - *result;
+			let error = neuron.predict(parameters) - T::from_u8(*result as u8);
 			delta_bias += error;
 			for (dw, p) in delta_weights.iter_mut().zip(parameters) {
 				*dw += error * *p;
@@ -44,14 +46,12 @@ impl<T: FloatType> NeuronMathOperations<T> for LogisticMathOperations {
 		}
 
 		let data_len = T::from_usize(dataset.len());
-		let two = T::from_f64(2.0);
-
 		for dw in delta_weights.iter_mut() {
-			*dw = two * *dw / data_len;
+			*dw = *dw / data_len;
 		}
 		return (
 			delta_weights,
-			two * delta_bias / data_len
+			delta_bias / data_len
 		);
 	}
 }

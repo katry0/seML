@@ -19,6 +19,7 @@ pub trait NumericType:
 	+ MulAssign<Self> + Mul<Self, Output = Self>
 	+ PartialOrd
 	{
+		fn from_u8(value: u8) -> Self;
 		fn from_f64(value: f64) -> Self;
 		fn from_usize(value: usize) -> Self;
 	}
@@ -35,6 +36,9 @@ macro_rules! impl_numeric {
 					return value as Self;
 				}
 				fn from_usize(value: usize) -> Self {
+					value as Self
+				}
+				fn from_u8(value: u8) -> Self {
 					value as Self
 				}
 			}
@@ -58,6 +62,7 @@ pub trait FloatType:
 	fn sqrt(self) -> Self;
 	fn powi(self, exponent: i32) -> Self;
 	fn exp(self) -> Self;
+	fn ln(self) -> Self;
 }
 
 impl FloatType for f32 {
@@ -72,6 +77,10 @@ impl FloatType for f32 {
 	fn exp(self) -> Self {
 		f32::exp(self)
 	}
+
+	fn ln(self) -> Self {
+		f32::ln(self)
+	}
 }
 
 impl FloatType for f64 {
@@ -85,5 +94,9 @@ impl FloatType for f64 {
 
 	fn exp(self) -> Self {
 		f64::exp(self)
+	}
+
+	fn ln(self) -> Self {
+		f64::ln(self)
 	}
 }
