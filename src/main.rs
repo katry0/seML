@@ -53,16 +53,16 @@ fn run(dataset: &DataSet<f64, bool>, scaler: &StandardScaler<f64>, epochs: u64, 
 	let mut neuron = GeneralNeuron::new(None, None, LogisticMathOperations);
 	neuron.train(dataset.training_data(), epochs, learning_rate);
 
-// 	println!("weights: {:?}", neuron.weights());
-// 	println!("bias: {}", neuron.bias());
-//
-// 	let (w, b) = scaler.original_neuron(neuron.weights(), neuron.bias());
-// 	println!("original weights: {:?}", w);
-// 	println!("original bias: {}\n\n", b);
-
 	println!("Results for {} epochs and {} learning rate", epochs, learning_rate);
+	println!("weights: {:?}", neuron.weights());
+	println!("bias: {}", neuron.bias());
+
+	let (w, b) = scaler.original_neuron(neuron.weights(), neuron.bias());
+	println!("original weights: {:?}", w);
+	println!("original bias: {}\n\n", b);
 	println!("training loss: {}", neuron.loss(dataset.training_data()));
-	println!("validation loss: {}\n\n\n", neuron.loss(dataset.validation_data()));
+	println!("validation loss: {}", neuron.loss(dataset.validation_data()));
+	println!("testing loss: {}\n\n\n", neuron.loss(dataset.testing_data()));
 }
 
 fn main() {
@@ -71,11 +71,11 @@ fn main() {
 	let scaler = StandardScaler::new(dataset.training_data());
 	scaler.transform_data(dataset.data_mut());
 
-	run(&dataset, &scaler, 100, 0.01);
-	run(&dataset, &scaler, 100, 0.1);
-	run(&dataset, &scaler, 1_000, 0.1);
-	run(&dataset, &scaler, 5_000, 0.1);
-	run(&dataset, &scaler, 10_000, 0.1);
+	// run(&dataset, &scaler, 100, 0.01);
+	// run(&dataset, &scaler, 100, 0.1);
+	// run(&dataset, &scaler, 1_000, 0.1);
+	// run(&dataset, &scaler, 5_000, 0.1);
+	// run(&dataset, &scaler, 10_000, 0.1);
 	run(&dataset, &scaler, 10_000, 0.5);
 
 }
