@@ -112,6 +112,7 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 					if since_improvement == patience {
 						println!("Early stopping after {} epochs with loss: {}", epoch+1, lowest_loss);
 						self.weights = best.clone().unwrap();
+						return
 					}
 				}
 			}
