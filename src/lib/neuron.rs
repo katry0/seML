@@ -75,20 +75,22 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 		return deltas;
 	}
 
-	pub fn train(&mut self, dataset: &[DataRow<T, M::Result>], epochs: u64, patience: u64, min_delta: T, learning_rate: T, lambda_l1: T, lambda_l2: T) {
-		assert!(! dataset.is_empty());
-		let params_len = dataset[0].parameters.len();
+	pub fn train(&mut self, train_dataset: &[DataRow<T, M::Result>], validation_dataset: &[DataRow<T, M::Result>], epochs: u64, patience: u64, min_delta: T, learning_rate: T, lambda_l1: T, lambda_l2: T) {
+		assert!(! train_dataset.is_empty());
+		assert!(! validation_dataset.is_empty());
+		let params_len = train_dataset[0].parameters.len();
 		if self.weights.len() != params_len {
 			self.weights = vec![T::ZERO; params_len];
 			self.bias = T::ZERO;
 		}
 
 		let mut best = None;
+		let mut best_bias = T::ZERO;
 		let mut lowest_loss = T::ZERO;
 		let mut since_improvement = 0;
 
 		for epoch in 0..epochs {
-			let (delta_weights, delta_bias) = self.math.deltas(self, dataset);
+			let (delta_weights, delta_bias) = self.math.deltas(self, train_dataset);
 			let delta_regulariztions = self.delta_reg(lambda_l1, lambda_l2);
 			assert_eq!(delta_weights.len(), self.weights.len());
 			self.bias -= delta_bias * learning_rate;
@@ -96,14 +98,16 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 				*weight -= (dw + dr) * learning_rate;
 			}
 
-			if min_delta > T::ZERO {
-				let loss = self.loss(dataset, lambda_l1, lambda_l2);
+			if patience > 0 {
+				let loss = self.loss(validation_dataset, lambda_l1, lambda_l2);
 				if best.is_none() {
 					best = Some(self.weights.clone());
+					best_bias = self.bias;
 					lowest_loss = loss;
 				}
 				else if lowest_loss > loss + min_delta {
 					best = Some(self.weights.clone());
+					best_bias = self.bias;
 					lowest_loss = loss;
 					since_improvement = 0;
 				}
@@ -111,11 +115,14 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 					since_improvement += 1;
 					if since_improvement == patience {
 						println!("Early stopping after {} epochs with loss: {}", epoch+1, lowest_loss);
-						self.weights = best.clone().unwrap();
-						return
+						break;
 					}
 				}
 			}
+		}
+		if self.loss(validation_dataset, lambda_l1, lambda_l2) > lowest_loss {
+			self.weights = best.clone().unwrap();
+			self.bias = best_bias;
 		}
 	}
 }

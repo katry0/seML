@@ -28,7 +28,7 @@ fn generate_random_data_for_linear(parameters: &[f64], bias: f64, count: usize, 
 
 fn run(dataset: &DataSet<f64, f64>, scaler: &StandardScaler<f64>, epochs: u64, patience: u64, min_delta: f64, learning_rate: f64, l1: f64, l2: f64) {
 	let mut neuron = GeneralNeuron::new(None, None, LinearMathOperations);
-	neuron.train(dataset.training_data(), epochs, patience, min_delta, learning_rate, l1, l2);
+	neuron.train(dataset.training_data(), dataset.validation_data(), epochs, patience, min_delta, learning_rate, l1, l2);
 
 	let (w, b) = scaler.original_neuron(neuron.weights(), neuron.bias());
 	println!("{} epochs and {} learning rate and {} {} lambdas", epochs, learning_rate, l1, l2);
