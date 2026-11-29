@@ -71,8 +71,10 @@ fn main() {
 	// run(&dataset, &scaler, 100, 0.05, 0.0, 0.0);
 	// run(&dataset, &scaler, 250, 0.05, 0.0, 0.0);
 	// run(&dataset, &scaler, 500, 0.05, 0.0, 0.0);
-	run(&dataset, &scaler, 1000, 1, 0.01, 0.05, 0.0, 0.0);
+	run(&dataset, &scaler, 1000, 0, 0.01, 0.05, 0.0, 0.0);
 	run(&dataset, &scaler, 1000, 30, 0.01, 0.05, 0.0, 0.0);
+	run(&dataset, &scaler, 1000, 0, 0.00, 0.05, 0.1, 0.1);
+	run(&dataset, &scaler, 1000, 30, 0.01, 0.05, 0.1, 0.1);
 
 
 	// run(&dataset, &scaler, 1000, 0.05, 0.0, 0.1);
@@ -80,13 +82,13 @@ fn main() {
 	// run(&dataset, &scaler, 1000, 0.05, 0.01, 0.0);
 	// run(&dataset, &scaler, 1000, 0.05, 1.0, 0.0);
 	// run(&dataset, &scaler, 1000, 0.05, 0.1, 0.1);
-
-	let mut dataset = DataSet::from_tuples(raw_dataset_3, (5, 45, 50));
-	let scaler = StandardScaler::new(dataset.training_data());
-	scaler.transform_data(dataset.data_mut());
-
-	println!("Model with 3 params:");
-	run(&dataset, &scaler, 1000, 0, 0.0, 0.05, 0.1, 0.1);
+//
+// 	let mut dataset = DataSet::from_tuples(raw_dataset_3, (5, 45, 50));
+// 	let scaler = StandardScaler::new(dataset.training_data());
+// 	scaler.transform_data(dataset.data_mut());
+//
+// 	println!("Model with 3 params:");
+// 	run(&dataset, &scaler, 1000, 0, 0.0, 0.05, 0.1, 0.1);
 }
 
 //
