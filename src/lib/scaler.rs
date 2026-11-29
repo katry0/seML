@@ -35,14 +35,32 @@ impl<T: FloatType> StandardScaler<T> {
 		}
 	}
 
-	pub fn transform(&self, inputs: &mut [T]) {
-		assert_eq!(inputs.len(), self.means.len());
+	pub fn transform_row<R: LogicNumericType>(&self, row: &mut DataRow<T, R>) {
+		assert_eq!(row.parameters.len(), self.means.len());
 
-		for ((input, mean), standard) in inputs.iter_mut()
+		for ((input, mean), standard) in row.parameters.iter_mut()
 			.zip(&self.means)
 			.zip(&self.standards)
 		{
 			*input = (*input - *mean) / *standard;
 		}
+	}
+
+	pub fn transform_data<R: LogicNumericType>(&self, data: &mut [DataRow<T, R>]) {
+		for row in data.iter_mut() {
+			self.transform_row(row);
+		}
+	}
+
+	pub fn original_neuron(&self, weights: &[T], bias: T) -> (Vec<T>, T) {
+		let mut original_bias = bias;
+		let mut original_weights = Vec::with_capacity(weights.len());
+
+		for (i, w) in weights.iter().enumerate() {
+			original_bias -= *w * self.means[i];
+			original_weights.push(*w / self.standards[i]);
+		}
+
+		return (original_weights, original_bias);
 	}
 }

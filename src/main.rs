@@ -1,5 +1,69 @@
-use seML::data::DataSet;
+use std::ops::Range;
+use rand::RngExt;
+use seML::{data::DataSet, math::logistic::LogisticMathOperations, neuron::GeneralNeuron, scaler::StandardScaler};
+
+fn generate_random_data_for_linear(parameters: &[f64], bias: f64, count: usize, ranges: Option<&[Range<f64>]>) -> Vec<(Vec<f64>, f64)> {
+	if let Some(ranges) = ranges {
+		assert_eq!(parameters.len(), ranges.len());
+	}
+	let mut random = rand::rng();
+	let mut data = Vec::with_capacity(count);
+
+	for _ in 0..count {
+		let mut values = Vec::with_capacity(parameters.len());
+		for (i, _) in parameters.iter().enumerate() {
+			let rv = if let Some(r) = ranges {
+				random.random_range(r[i].clone())
+			} else {
+				random.random_range(-100.0..100.0)
+			};
+			values.push(rv);
+		}
+		let y = values.iter().zip(parameters).map(|(x, weight)| x * weight).sum::<f64>() + bias;
+		data.push((values, y));
+	}
+	return data;
+}
+
+fn generate_random_data_for_sigmoid(parameters: &[f64], bias: f64, count: usize, ranges: Option<&[Range<f64>]>) -> Vec<(Vec<f64>, bool)> {
+	if let Some(ranges) = ranges {
+		assert_eq!(parameters.len(), ranges.len());
+	}
+	let mut random = rand::rng();
+	let mut data = Vec::with_capacity(count);
+
+	for _ in 0..count {
+		let mut values = Vec::with_capacity(parameters.len());
+		for (i, _) in parameters.iter().enumerate() {
+			let rv = if let Some(r) = ranges {
+				random.random_range(r[i].clone())
+			} else {
+				random.random_range(-100.0..100.0)
+			};
+			values.push(rv);
+		}
+		let z = values.iter().zip(parameters).map(|(x, weight)| x * weight).sum::<f64>() + bias;
+		let y = random.random::<f64>() < LogisticMathOperations::sigmoid(z);
+		data.push((values, y));
+	}
+	return data;
+}
 
 fn main() {
-	println!("test");
+	let raw_dataset = generate_random_data_for_sigmoid(&vec![0.5, -0.03, 5.0], 1.0, 10_000, Some(&vec![-5.0..5.0, -100.0..100.0, -0.1..0.1]));
+	let mut dataset = DataSet::from_tuples(raw_dataset, (70, 15, 15));
+	let scaler = StandardScaler::new(dataset.training_data());
+	let mut neuron = GeneralNeuron::new(None, None, LogisticMathOperations);
+	scaler.transform_data(dataset.data_mut());
+	neuron.train(dataset.training_data(), 10_000, 0.5);
+
+	println!("weights: {:?}", neuron.weights());
+	println!("bias: {}", neuron.bias());
+
+	let (w, b) = scaler.original_neuron(neuron.weights(), neuron.bias());
+	println!("original weights: {:?}", w);
+	println!("original bias: {}\n\n", b);
+
+	println!("training loss: {}", neuron.loss(dataset.training_data()));
+	println!("validation loss: {}", neuron.loss(dataset.validation_data()));
 }

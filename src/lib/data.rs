@@ -47,4 +47,8 @@ impl<T: NumericType, R: LogicNumericType> DataSet<T, R> {
 	pub fn testing_data(&self) -> &[DataRow<T, R>] {
 		return &self.raw_data[self.validation_end..];
 	}
+
+	pub fn data_mut(&mut self) -> &mut Vec<DataRow<T, R>> {
+		return &mut self.raw_data;
+	}
 }

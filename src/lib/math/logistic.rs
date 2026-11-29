@@ -1,11 +1,12 @@
 use crate::{FloatType};
 use crate::neuron::{GeneralNeuron, NeuronMathOperations};
+use crate::data::DataRow;
 
 
 pub struct LogisticMathOperations;
 
 impl LogisticMathOperations {
-	fn sigmoid<T: FloatType>(value: T) -> T {
+	pub fn sigmoid<T: FloatType>(value: T) -> T {
 		if value > T::ZERO {
 			return T::ONE / (T::ONE + (-value).exp());
 		}
@@ -23,24 +24,24 @@ impl<T: FloatType> NeuronMathOperations<T> for LogisticMathOperations {
 		return Self::sigmoid(neuron.logit(inputs));
 	}
 
-	fn loss(&self, neuron: &GeneralNeuron<T, Self>, dataset: &[(Vec<T>, Self::Result)]) -> T {
+	fn loss(&self, neuron: &GeneralNeuron<T, Self>, dataset: &[DataRow<T, Self::Result>]) -> T {
 		let mut error = T::ZERO;
-		for (params, result) in dataset.iter() {
-			let prediction = neuron.predict(params);
-			let result = T::from_u8(*result as u8);
+		for row in dataset.iter() {
+			let prediction = neuron.predict(&row.parameters);
+			let result = T::from_u8(row.result as u8);
 			error -= result * prediction.ln() + (T::ONE - result) * (T::ONE - prediction).ln();
 		}
 		return error / T::from_usize(dataset.len());
 	}
 
-	fn deltas(&self, neuron: &GeneralNeuron<T, Self>, dataset: &[(Vec<T>, Self::Result)]) -> (Vec<T>, T) {
+	fn deltas(&self, neuron: &GeneralNeuron<T, Self>, dataset: &[DataRow<T, Self::Result>]) -> (Vec<T>, T) {
 		let mut delta_bias = T::ZERO;
-		let mut delta_weights = vec![T::ZERO; dataset[0].0.len()];
+		let mut delta_weights = vec![T::ZERO; dataset[0].parameters.len()];
 
-		for (parameters, result) in dataset.iter() {
-			let error = neuron.predict(parameters) - T::from_u8(*result as u8);
+		for row in dataset.iter() {
+			let error = neuron.predict(&row.parameters) - T::from_u8(row.result as u8);
 			delta_bias += error;
-			for (dw, p) in delta_weights.iter_mut().zip(parameters) {
+			for (dw, p) in delta_weights.iter_mut().zip(&row.parameters) {
 				*dw += error * *p;
 			}
 		}

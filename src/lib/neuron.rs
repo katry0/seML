@@ -1,11 +1,11 @@
-use crate::{LogicNumericType, NumericType};
+use crate::{LogicNumericType, NumericType, data::DataRow};
 
 pub trait NeuronMathOperations<T: NumericType>: Sized {
 	type Result: LogicNumericType;
 
 	fn predict(&self, neuron: &GeneralNeuron<T, Self>, inputs: &[T]) -> T;
-	fn loss(&self, neuron: &GeneralNeuron<T, Self>, dataset: &[(Vec<T>, Self::Result)]) -> T;
-	fn deltas(&self,neuron: &GeneralNeuron<T, Self>, dataset: &[(Vec<T>, Self::Result)]) -> (Vec<T>, T);
+	fn loss(&self, neuron: &GeneralNeuron<T, Self>, dataset: &[DataRow<T, Self::Result>]) -> T;
+	fn deltas(&self,neuron: &GeneralNeuron<T, Self>, dataset: &[DataRow<T, Self::Result>]) -> (Vec<T>, T);
 }
 
 pub struct GeneralNeuron<T: NumericType, M: NeuronMathOperations<T>> {
@@ -49,13 +49,13 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 		return self.predict(inputs) >= threshold
 	}
 
-	pub fn loss(&self, dataset: &[(Vec<T>, M::Result)]) -> T {
+	pub fn loss(&self, dataset: &[DataRow<T, M::Result>]) -> T {
 		return self.math.loss(self, dataset);
 	}
 
-	pub fn train(&mut self, dataset: &[(Vec<T>, M::Result)], epochs: u64, learning_rate: T) {
+	pub fn train(&mut self, dataset: &[DataRow<T, M::Result>], epochs: u64, learning_rate: T) {
 		assert!(! dataset.is_empty());
-		let params_len = dataset[0].0.len();
+		let params_len = dataset[0].parameters.len();
 		if self.weights.len() != params_len {
 			self.weights = vec![T::ZERO; params_len];
 			self.bias = T::ZERO;
