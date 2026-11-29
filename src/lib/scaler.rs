@@ -57,8 +57,9 @@ impl<T: FloatType> StandardScaler<T> {
 		let mut original_weights = Vec::with_capacity(weights.len());
 
 		for (i, w) in weights.iter().enumerate() {
-			original_bias -= *w * self.means[i];
-			original_weights.push(*w / self.standards[i]);
+			let weight = *w / self.standards[i];
+			original_bias -= weight * self.means[i];
+			original_weights.push(weight);
 		}
 
 		return (original_weights, original_bias);
