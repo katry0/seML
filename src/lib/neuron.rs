@@ -104,9 +104,10 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 				best = Some(self.weights.clone());
 				best_bias = self.bias;
 				lowest_loss = loss;
+				reference_loss = loss;
 			}
 			else if lowest_loss > loss {
-				if reference_loss > loss + min_delta {
+				if reference_loss	 > loss + min_delta {
 					since_improvement = 0;
 					reference_loss = loss;
 				}
@@ -117,7 +118,7 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 			}
 			else if patience > 0 {
 				since_improvement += 1;
-				if since_improvement == patience {
+				if since_improvement >= patience {
 					println!("Early stopping after {} epochs with loss: {}", epoch+1, lowest_loss);
 					break;
 				}
