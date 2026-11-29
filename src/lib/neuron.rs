@@ -98,17 +98,19 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 				*weight -= (dw + dr) * learning_rate;
 			}
 
-			let loss = self.loss(validation_dataset, lambda_l1, lambda_l2);
+			let loss = self.loss_data(validation_dataset);
 			if best.is_none() {
 				best = Some(self.weights.clone());
 				best_bias = self.bias;
 				lowest_loss = loss;
 			}
-			else if lowest_loss > loss + min_delta {
+			else if lowest_loss > loss {
+				if lowest_loss > loss + min_delta {
+					since_improvement = 0;
+				}
 				best = Some(self.weights.clone());
 				best_bias = self.bias;
 				lowest_loss = loss;
-				since_improvement = 0;
 			}
 			else if patience > 0 {
 				since_improvement += 1;
@@ -118,7 +120,7 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 				}
 			}
 		}
-		if self.loss(validation_dataset, lambda_l1, lambda_l2) > lowest_loss {
+		if self.loss_data(validation_dataset) > lowest_loss {
 			self.weights = best.clone().unwrap();
 			self.bias = best_bias;
 		}
