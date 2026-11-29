@@ -42,20 +42,26 @@ fn run(dataset: &DataSet<f64, f64>, scaler: &StandardScaler<f64>, epochs: u64, l
 fn main() {
 	let mut params = vec![3.0, -2.0, 5.0];
 	let mut ranges = vec![-1.0..1.0; 3];
-	let raw_dataset = generate_random_data_for_linear(&params, 7.0, 1000, Some(&ranges), Some(-1.0..1.0));
-	let dataset = DataSet::from_tuples(raw_dataset, (5, 50, 45));
-	let scaler = StandardScaler::new(dataset.training_data());
-
-	println!("Model with 3 params:");
-	run(&dataset, &scaler, 1000, 0.05);
-
 	params.extend(vec![0.0; 80]);
 	ranges.extend(vec![-1.0..1.0; 80]);
 	let raw_dataset = generate_random_data_for_linear(&params, 7.0, 1000, Some(&ranges), Some(-1.0..1.0));
-	let dataset = DataSet::from_tuples(raw_dataset, (5, 50, 45));
+	let raw_dataset_3 = raw_dataset
+    .iter()
+    .map(|(params, y)| (params[..3].to_vec(), *y))
+    .collect::<Vec<_>>();
+
+	let mut dataset = DataSet::from_tuples(raw_dataset, (5, 45, 50));
 	let scaler = StandardScaler::new(dataset.training_data());
+	scaler.transform_data(dataset.data_mut());
 
 	println!("Model with 83 params (80 fake):");
+	run(&dataset, &scaler, 1000, 0.05);
+
+	let mut dataset = DataSet::from_tuples(raw_dataset_3, (5, 45, 50));
+	let scaler = StandardScaler::new(dataset.training_data());
+	scaler.transform_data(dataset.data_mut());
+
+	println!("Model with 3 params:");
 	run(&dataset, &scaler, 1000, 0.05);
 }
 
