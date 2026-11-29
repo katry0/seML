@@ -1,5 +1,6 @@
 pub mod data;
 pub mod math;
+pub mod metric;
 pub mod neuron;
 pub mod scaler;
 

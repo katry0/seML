@@ -46,7 +46,7 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 	}
 
 	pub fn classify(&self, inputs: &[T], threshold: T) -> bool {
-		return self.predict(inputs) >= threshold
+		return self.predict(inputs) >= threshold;
 	}
 
 	pub fn loss(&self, dataset: &[DataRow<T, M::Result>]) -> T {

@@ -1,6 +1,6 @@
 use std::ops::Range;
 use rand::RngExt;
-use seML::{data::DataSet, math::logistic::LogisticMathOperations, neuron::GeneralNeuron, scaler::StandardScaler};
+use seML::{data::DataSet, math::logistic::LogisticMathOperations, metric::ConfusionMatrix, neuron::GeneralNeuron, scaler::StandardScaler};
 
 fn generate_random_data_for_linear(parameters: &[f64], bias: f64, count: usize, ranges: Option<&[Range<f64>]>) -> Vec<(Vec<f64>, f64)> {
 	if let Some(ranges) = ranges {
@@ -63,6 +63,21 @@ fn run(dataset: &DataSet<f64, bool>, scaler: &StandardScaler<f64>, epochs: u64, 
 	println!("training loss: {}", neuron.loss(dataset.training_data()));
 	println!("validation loss: {}", neuron.loss(dataset.validation_data()));
 	println!("testing loss: {}\n\n\n", neuron.loss(dataset.testing_data()));
+
+	let thresholds = [0.1, 0.3, 0.5, 0.7, 0.9];
+
+	println!("Threshold | Accuracy | Precision | Recall | F1 score");
+	for t in thresholds.iter() {
+		let cm = ConfusionMatrix::new(&neuron, dataset.validation_data(), *t);
+		println!(
+			"{} | {} | {} | {} | {}",
+			t,
+			cm.accuracy(),
+			cm.precision(),
+			cm.recall(),
+			cm.f1_score()
+		)
+	}
 }
 
 fn main() {
@@ -71,11 +86,6 @@ fn main() {
 	let scaler = StandardScaler::new(dataset.training_data());
 	scaler.transform_data(dataset.data_mut());
 
-	// run(&dataset, &scaler, 100, 0.01);
-	// run(&dataset, &scaler, 100, 0.1);
-	// run(&dataset, &scaler, 1_000, 0.1);
-	// run(&dataset, &scaler, 5_000, 0.1);
-	// run(&dataset, &scaler, 10_000, 0.1);
-	run(&dataset, &scaler, 10_000, 0.5);
+	run(&dataset, &scaler, 10_000, 0.1);
 
 }
