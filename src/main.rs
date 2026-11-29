@@ -66,19 +66,29 @@ fn run(dataset: &DataSet<f64, bool>, scaler: &StandardScaler<f64>, epochs: u64, 
 
 	let thresholds = [0.1, 0.3, 0.5, 0.7, 0.9];
 
-	println!("ROC AUC: {}", ConfusionMatrix::roc_auc(&neuron, dataset.validation_data()));
-	println!("Threshold | Accuracy | Precision | Recall | F1 score");
+	let roc_auc =  ConfusionMatrix::roc_auc(&neuron, dataset.validation_data());
+	println!("Threshold | Accuracy | Balanced Accuracy | Precision | Recall | F1 Score | ROC AUC");
+	let mut best: Option<ConfusionMatrix> = None;
+	let mut best_t: Option<f64> = 0.0
 	for t in thresholds.iter() {
 		let cm = ConfusionMatrix::new(&neuron, dataset.validation_data(), *t);
-		println!(
-			"{} | {} | {} | {} | {}",
-			t,
-			cm.accuracy(),
-			cm.precision(),
-			cm.recall(),
-			cm.f1_score(),
-		)
+		if best.is_none() || best.as_ref().unwrap().f1_score() < cm.f1_score() {
+			best = Some(cm);
+			best_t = Some(*t);
+		}
 	}
+	let best = best.unwrap();
+	let best_t = best_t.unwrap();
+	println!(
+		"{} | {} | {} | {} | {} | {} | {}",
+		best_t,
+		best.accuracy(),
+		best.balanced_accuracy(),
+		best.precision(),
+		best.recall(),
+		best.f1_score(),
+		roc_auc,
+	);
 }
 
 fn main() {
