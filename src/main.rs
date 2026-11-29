@@ -77,8 +77,8 @@ fn run(dataset: &DataSet<f64, bool>, scaler: &StandardScaler<f64>, epochs: u64, 
 			best_t = Some(*t);
 		}
 	}
-	let best = best.unwrap();
 	let best_t = best_t.unwrap();
+	let best = ConfusionMatrix::new(&neuron, dataset.testing_data(), best_t);
 	println!(
 		"{} | {} | {} | {} | {} | {} | {}",
 		best_t,
