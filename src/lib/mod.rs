@@ -5,11 +5,12 @@ pub mod neuron;
 pub mod scaler;
 
 use std::cmp::Ordering;
+use std::fmt::Display;
 use std::iter::Sum;
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 
 
-pub trait LogicNumericType: Copy {
+pub trait LogicNumericType: Copy + Display {
 	const ZERO: Self;
 	const ONE: Self;
 }

@@ -26,12 +26,13 @@ fn generate_random_data_for_linear(parameters: &[f64], bias: f64, count: usize, 
 	return data;
 }
 
-fn run(dataset: &DataSet<f64, f64>, scaler: &StandardScaler<f64>, epochs: u64, learning_rate: f64, l1: f64, l2: f64) {
+fn run(dataset: &DataSet<f64, f64>, scaler: &StandardScaler<f64>, epochs: u64, patience: u64, min_delta: f64, learning_rate: f64, l1: f64, l2: f64) {
 	let mut neuron = GeneralNeuron::new(None, None, LinearMathOperations);
-	neuron.train(dataset.training_data(), epochs, learning_rate, l1, l2);
+	neuron.train(dataset.training_data(), epochs, patience, min_delta, learning_rate, l1, l2);
 
 	let (w, b) = scaler.original_neuron(neuron.weights(), neuron.bias());
 	println!("{} epochs and {} learning rate and {} {} lambdas", epochs, learning_rate, l1, l2);
+	println!("patience: {}, min_delta: {}", patience, min_delta);
 	println!("weights: {:?}", w);
 	println!("bias: {}", b);
 	println!("regulation loss: {}", neuron.loss_reg(l1, l2));
@@ -62,15 +63,16 @@ fn main() {
 	scaler.transform_data(dataset.data_mut());
 
 	println!("Model with 83 params (80 fake):");
-	run(&dataset, &scaler, 1, 0.05, 0.0, 0.0);
-	run(&dataset, &scaler, 5, 0.05, 0.0, 0.0);
-	run(&dataset, &scaler, 10, 0.05, 0.0, 0.0);
-	run(&dataset, &scaler, 25, 0.05, 0.0, 0.0);
-	run(&dataset, &scaler, 50, 0.05, 0.0, 0.0);
-	run(&dataset, &scaler, 100, 0.05, 0.0, 0.0);
-	run(&dataset, &scaler, 250, 0.05, 0.0, 0.0);
-	run(&dataset, &scaler, 500, 0.05, 0.0, 0.0);
-	run(&dataset, &scaler, 1000, 0.05, 0.0, 0.0);
+	// run(&dataset, &scaler, 1, 0.05, 0.0, 0.0);
+	// run(&dataset, &scaler, 5, 0.05, 0.0, 0.0);
+	// run(&dataset, &scaler, 10, 0.05, 0.0, 0.0);
+	// run(&dataset, &scaler, 25, 0.05, 0.0, 0.0);
+	// run(&dataset, &scaler, 50, 0.05, 0.0, 0.0);
+	// run(&dataset, &scaler, 100, 0.05, 0.0, 0.0);
+	// run(&dataset, &scaler, 250, 0.05, 0.0, 0.0);
+	// run(&dataset, &scaler, 500, 0.05, 0.0, 0.0);
+	run(&dataset, &scaler, 1000, 1, 0.01, 0.05, 0.0, 0.0);
+	run(&dataset, &scaler, 1000, 30, 0.01, 0.05, 0.0, 0.0);
 
 
 	// run(&dataset, &scaler, 1000, 0.05, 0.0, 0.1);
@@ -84,7 +86,7 @@ fn main() {
 	scaler.transform_data(dataset.data_mut());
 
 	println!("Model with 3 params:");
-	run(&dataset, &scaler, 1000, 0.05, 0.1, 0.1);
+	run(&dataset, &scaler, 1000, 0, 0.0, 0.05, 0.1, 0.1);
 }
 
 //
