@@ -66,7 +66,6 @@ fn run(dataset: &DataSet<f64, bool>, scaler: &StandardScaler<f64>, epochs: u64, 
 
 	let thresholds = [0.1, 0.3, 0.5, 0.7, 0.9];
 
-	let roc_auc =  ConfusionMatrix::roc_auc(&neuron, dataset.validation_data());
 	println!("Threshold | Accuracy | Balanced Accuracy | Precision | Recall | F1 Score | ROC AUC");
 	let mut best: Option<ConfusionMatrix> = None;
 	let mut best_t: Option<f64> = None;
@@ -87,7 +86,7 @@ fn run(dataset: &DataSet<f64, bool>, scaler: &StandardScaler<f64>, epochs: u64, 
 		best.precision(),
 		best.recall(),
 		best.f1_score(),
-		roc_auc,
+		ConfusionMatrix::roc_auc(&neuron, dataset.testing_data()),
 	);
 }
 
