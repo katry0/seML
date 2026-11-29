@@ -26,16 +26,20 @@ fn generate_random_data_for_linear(parameters: &[f64], bias: f64, count: usize, 
 	return data;
 }
 
-fn run(dataset: &DataSet<f64, f64>, scaler: &StandardScaler<f64>, epochs: u64, learning_rate: f64) {
+fn run(dataset: &DataSet<f64, f64>, scaler: &StandardScaler<f64>, epochs: u64, learning_rate: f64, lambda: f64) {
 	let mut neuron = GeneralNeuron::new(None, None, LinearMathOperations);
-	neuron.train(dataset.training_data(), epochs, learning_rate);
+	neuron.train(dataset.training_data(), epochs, learning_rate, lambda);
 
 	let (w, b) = scaler.original_neuron(neuron.weights(), neuron.bias());
 	println!("{} epochs and {} learning rate", epochs, learning_rate);
 	println!("weights: {:?}", w);
 	println!("bias: {}", b);
-	println!("training loss: {}", neuron.loss(dataset.training_data(), 2.0));
-	println!("validation loss: {}", neuron.loss(dataset.validation_data(), 2.0));
+	println!("regulation loss (training): {}", neuron.loss_reg(lambda));
+	println!("regulatoin loss (validation): {}", neuron.loss_reg(lambda));
+	println!("data loss (training): {}", neuron.loss_data(dataset.training_data()));
+	println!("data loss (validation): {}", neuron.loss_data(dataset.validation_data()));
+	println!("loss (training): {}", neuron.loss(dataset.training_data(), lambda));
+	println!("loss (validation): {}", neuron.loss(dataset.validation_data(), lambda));
 	println!(
     "L2 norm: {}",
     neuron.weights().iter().map(|w| w.powi(2)).sum::<f64>().sqrt()
@@ -59,14 +63,14 @@ fn main() {
 	scaler.transform_data(dataset.data_mut());
 
 	println!("Model with 83 params (80 fake):");
-	run(&dataset, &scaler, 1000, 0.05);
+	run(&dataset, &scaler, 1000, 0.05, 0.1);
 
 	let mut dataset = DataSet::from_tuples(raw_dataset_3, (5, 45, 50));
 	let scaler = StandardScaler::new(dataset.training_data());
 	scaler.transform_data(dataset.data_mut());
 
 	println!("Model with 3 params:");
-	run(&dataset, &scaler, 1000, 0.05);
+	run(&dataset, &scaler, 1000, 0.05, 0.1);
 }
 
 //

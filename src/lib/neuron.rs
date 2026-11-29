@@ -69,7 +69,7 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 		return deltas;
 	}
 
-	pub fn train(&mut self, dataset: &[DataRow<T, M::Result>], epochs: u64, learning_rate: T) {
+	pub fn train(&mut self, dataset: &[DataRow<T, M::Result>], epochs: u64, learning_rate: T, lambda: T) {
 		assert!(! dataset.is_empty());
 		let params_len = dataset[0].parameters.len();
 		if self.weights.len() != params_len {
@@ -78,10 +78,11 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 		}
 		for _ in 0..epochs {
 			let (delta_weights, delta_bias) = self.math.deltas(self, dataset);
+			let delta_regulariztions = self.delta_reg(lambda);
 			assert_eq!(delta_weights.len(), self.weights.len());
 			self.bias -= delta_bias * learning_rate;
-			for (weight, delta) in self.weights.iter_mut().zip(delta_weights) {
-				*weight -= delta * learning_rate;
+			for ((weight, dw), dr) in self.weights.iter_mut().zip(delta_weights).zip(delta_regulariztions) {
+				*weight -= (dw + dr) * learning_rate;
 			}
 		}
 	}
