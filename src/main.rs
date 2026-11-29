@@ -62,11 +62,11 @@ fn main() {
 	scaler.transform_data(dataset.data_mut());
 
 	println!("Model with 83 params (80 fake):");
-	run(&dataset, &scaler, 1000, 0.05, 0.0, 0.0);
-	run(&dataset, &scaler, 1000, 0.05, 0.001, 0.001);
-	run(&dataset, &scaler, 1000, 0.05, 0.01, 0.01);
+	// run(&dataset, &scaler, 1000, 0.05, 0.0, 0.0);
+	// run(&dataset, &scaler, 1000, 0.05, 0.001, 0.001);
+	// run(&dataset, &scaler, 1000, 0.05, 0.01, 0.01);
 	run(&dataset, &scaler, 1000, 0.05, 0.1, 0.1);
-	run(&dataset, &scaler, 1000, 0.05, 1.0, 1.0);
+	// run(&dataset, &scaler, 1000, 0.05, 1.0, 1.0);
 
 	let mut dataset = DataSet::from_tuples(raw_dataset_3, (5, 45, 50));
 	let scaler = StandardScaler::new(dataset.training_data());
