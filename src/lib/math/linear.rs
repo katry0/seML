@@ -5,18 +5,6 @@ use crate::data::DataRow;
 
 pub struct LinearMathOperations;
 
-impl LinearMathOperations {
-	pub fn sigmoid<T: FloatType>(value: T) -> T {
-		if value > T::ZERO {
-			return T::ONE / (T::ONE + (-value).exp());
-		}
-		else {
-			let exp = value.exp();
-			return exp / (T::ONE + exp);
-		}
-	}
-}
-
 impl<T: FloatType> NeuronMathOperations<T> for LinearMathOperations {
 	type Result = T;
 
@@ -27,7 +15,7 @@ impl<T: FloatType> NeuronMathOperations<T> for LinearMathOperations {
 	fn loss(&self, neuron: &GeneralNeuron<T, Self>, dataset: &[DataRow<T, Self::Result>]) -> T {
 		let mut error = T::ZERO;
 		for row in dataset.iter() {
-			error -= (neuron.predict(&row.parameters) - row.result).powi(2);
+			error += (neuron.predict(&row.parameters) - row.result).powi(2);
 		}
 		return error / T::from_usize(dataset.len());
 	}
