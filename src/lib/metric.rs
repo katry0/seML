@@ -88,9 +88,9 @@ impl ConfusionMatrix {
 		let mut np = 0;
 		let mut score = 0.0;
 		for p in positives.iter() {
+			while np < negatives.len() && *p > negatives[np] { np += 1; }
 			score += np as f64;
 			score += if *p > negatives[np] {1.0} else if *p == negatives[np] {0.5} else { 0.0 };
-			while *p > negatives[np] && np < negatives.len() { np += 1; }
 		}
 		return score / (positives.len() * negatives.len()) as f64;
 	}
