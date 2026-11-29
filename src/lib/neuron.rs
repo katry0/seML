@@ -98,25 +98,23 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 				*weight -= (dw + dr) * learning_rate;
 			}
 
-			if patience > 0 {
-				let loss = self.loss(validation_dataset, lambda_l1, lambda_l2);
-				if best.is_none() {
-					best = Some(self.weights.clone());
-					best_bias = self.bias;
-					lowest_loss = loss;
-				}
-				else if lowest_loss > loss + min_delta {
-					best = Some(self.weights.clone());
-					best_bias = self.bias;
-					lowest_loss = loss;
-					since_improvement = 0;
-				}
-				else {
-					since_improvement += 1;
-					if since_improvement == patience {
-						println!("Early stopping after {} epochs with loss: {}", epoch+1, lowest_loss);
-						break;
-					}
+			let loss = self.loss(validation_dataset, lambda_l1, lambda_l2);
+			if best.is_none() {
+				best = Some(self.weights.clone());
+				best_bias = self.bias;
+				lowest_loss = loss;
+			}
+			else if lowest_loss > loss + min_delta {
+				best = Some(self.weights.clone());
+				best_bias = self.bias;
+				lowest_loss = loss;
+				since_improvement = 0;
+			}
+			else if patience > 0 {
+				since_improvement += 1;
+				if since_improvement == patience {
+					println!("Early stopping after {} epochs with loss: {}", epoch+1, lowest_loss);
+					break;
 				}
 			}
 		}
