@@ -31,7 +31,7 @@ fn run(dataset: &DataSet<f64, f64>, scaler: &StandardScaler<f64>, epochs: u64, l
 	neuron.train(dataset.training_data(), epochs, learning_rate, lambda);
 
 	let (w, b) = scaler.original_neuron(neuron.weights(), neuron.bias());
-	println!("{} epochs and {} learning rate", epochs, learning_rate);
+	println!("{} epochs and {} learning rate and {} lambda", epochs, learning_rate, lambda);
 	println!("weights: {:?}", w);
 	println!("bias: {}", b);
 	println!("regulation loss (training): {}", neuron.loss_reg(lambda));
@@ -44,7 +44,7 @@ fn run(dataset: &DataSet<f64, f64>, scaler: &StandardScaler<f64>, epochs: u64, l
     "L2 norm: {}",
     neuron.weights().iter().map(|w| w.powi(2)).sum::<f64>().sqrt()
 	);
-	println!("\n\n\n");
+	println!("\n");
 }
 
 fn main() {
@@ -63,7 +63,11 @@ fn main() {
 	scaler.transform_data(dataset.data_mut());
 
 	println!("Model with 83 params (80 fake):");
+	run(&dataset, &scaler, 1000, 0.05, 0.0);
+	run(&dataset, &scaler, 1000, 0.05, 0.001);
+	run(&dataset, &scaler, 1000, 0.05, 0.01);
 	run(&dataset, &scaler, 1000, 0.05, 0.1);
+	run(&dataset, &scaler, 1000, 0.05, 1.0);
 
 	let mut dataset = DataSet::from_tuples(raw_dataset_3, (5, 45, 50));
 	let scaler = StandardScaler::new(dataset.training_data());
