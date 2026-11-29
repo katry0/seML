@@ -108,6 +108,7 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 				if lowest_loss > loss + min_delta {
 					since_improvement = 0;
 				}
+				else { since_improvement += 1 }
 				best = Some(self.weights.clone());
 				best_bias = self.bias;
 				lowest_loss = loss;
