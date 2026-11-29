@@ -86,11 +86,24 @@ impl ConfusionMatrix {
 		negatives.sort_by(|a, b| a.cmp(*b));
 		if positives.is_empty() || negatives.is_empty() { return f64::NAN; }
 		let mut np = 0;
+		let mut same_values = 1.0;
 		let mut score = 0.0;
 		for p in positives.iter() {
-			while np < negatives.len() && *p > negatives[np] { np += 1; }
-			score += np as f64;
-			score += if *p > negatives[np] {1.0} else if *p == negatives[np] {0.5} else { 0.0 };
+			while np < negatives.len() && *p > negatives[np] {
+				np += 1;
+				same_values = 1.0;
+			};
+			if np < negatives.len() && *p == negatives[np] {
+				while np+1 < negatives.len() && negatives[np] == negatives[np+1] {
+					np += 1;
+					same_values += 1.0;
+				}
+				score += np as f64 - same_values + 1.0;
+				score += same_values * 0.5;
+			}
+			else {
+				score += np as f64
+			}
 		}
 		return score / (positives.len() * negatives.len()) as f64;
 	}

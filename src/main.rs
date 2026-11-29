@@ -66,6 +66,7 @@ fn run(dataset: &DataSet<f64, bool>, scaler: &StandardScaler<f64>, epochs: u64, 
 
 	let thresholds = [0.1, 0.3, 0.5, 0.7, 0.9];
 
+	println!("ROC AUC: {}", ConfusionMatrix::roc_auc(&neuron, dataset.validation_data()));
 	println!("Threshold | Accuracy | Precision | Recall | F1 score");
 	for t in thresholds.iter() {
 		let cm = ConfusionMatrix::new(&neuron, dataset.validation_data(), *t);
@@ -75,7 +76,7 @@ fn run(dataset: &DataSet<f64, bool>, scaler: &StandardScaler<f64>, epochs: u64, 
 			cm.accuracy(),
 			cm.precision(),
 			cm.recall(),
-			cm.f1_score()
+			cm.f1_score(),
 		)
 	}
 }
