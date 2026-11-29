@@ -57,19 +57,25 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 		return self.math.loss(self, dataset);
 	}
 
-	pub fn loss_reg(&self, lambda: T) -> T {
-		return lambda / T::from_f64(2.0) * self.weights.iter().map(|w| * w* *w).sum();
+	pub fn loss_reg(&self, lambda_l1: T, lambda_l2: T) -> T {
+		return {
+			lambda_l2 / T::from_f64(2.0) * self.weights.iter().map(|w| * w* *w).sum()
+			+ lambda_l1 * self.weights.iter().map(|w| {
+				if *w > T::ZERO {*w}
+				else {-*w}
+			}).sum()
+		};
 	}
 
-	pub fn delta_reg(&self, lambda: T) -> Vec<T> {
+	pub fn delta_reg(&self, lambda_l1: T, lambda_l2: T) -> Vec<T> {
 		let mut deltas = Vec::with_capacity(self.weights.len());
 		for w in self.weights.iter() {
-			deltas.push(lambda * *w);
+			deltas.push(lambda_l2 * *w);
 		}
 		return deltas;
 	}
 
-	pub fn train(&mut self, dataset: &[DataRow<T, M::Result>], epochs: u64, learning_rate: T, lambda: T) {
+	pub fn train(&mut self, dataset: &[DataRow<T, M::Result>], epochs: u64, learning_rate: T, lambda_l1: T, lambda_l2: T) {
 		assert!(! dataset.is_empty());
 		let params_len = dataset[0].parameters.len();
 		if self.weights.len() != params_len {
@@ -78,7 +84,7 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 		}
 		for _ in 0..epochs {
 			let (delta_weights, delta_bias) = self.math.deltas(self, dataset);
-			let delta_regulariztions = self.delta_reg(lambda);
+			let delta_regulariztions = self.delta_reg(lambda_l1, lambda_l2);
 			assert_eq!(delta_weights.len(), self.weights.len());
 			self.bias -= delta_bias * learning_rate;
 			for ((weight, dw), dr) in self.weights.iter_mut().zip(delta_weights).zip(delta_regulariztions) {
