@@ -30,9 +30,10 @@ fn run(dataset: &DataSet<f64, f64>, scaler: &StandardScaler<f64>, epochs: u64, l
 	let mut neuron = GeneralNeuron::new(None, None, LinearMathOperations);
 	neuron.train(dataset.training_data(), epochs, learning_rate);
 
+	let (w, b) = scaler.original_neuron(neuron.weights(), neuron.bias());
 	println!("{} epochs and {} learning rate", epochs, learning_rate);
-	println!("weights: {:?}", neuron.weights());
-	println!("bias: {}", neuron.bias());
+	println!("weights: {:?}", w);
+	println!("bias: {}", b);
 	println!("training loss: {}", neuron.loss(dataset.training_data()));
 	println!("validation loss: {}", neuron.loss(dataset.validation_data()));
 	println!("\n\n\n");
