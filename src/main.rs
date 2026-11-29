@@ -49,21 +49,33 @@ fn generate_random_data_for_sigmoid(parameters: &[f64], bias: f64, count: usize,
 	return data;
 }
 
+fn run(dataset: &DataSet<f64, bool>, scaler: &StandardScaler<f64>, epochs: u64, learning_rate: f64) {
+	let mut neuron = GeneralNeuron::new(None, None, LogisticMathOperations);
+	neuron.train(dataset.training_data(), epochs, learning_rate);
+
+// 	println!("weights: {:?}", neuron.weights());
+// 	println!("bias: {}", neuron.bias());
+//
+// 	let (w, b) = scaler.original_neuron(neuron.weights(), neuron.bias());
+// 	println!("original weights: {:?}", w);
+// 	println!("original bias: {}\n\n", b);
+
+	println!("Results for {} epochs and {} learning rate", epochs, learning_rate);
+	println!("training loss: {}", neuron.loss(dataset.training_data()));
+	println!("validation loss: {}\n\n\n", neuron.loss(dataset.validation_data()));
+}
+
 fn main() {
 	let raw_dataset = generate_random_data_for_sigmoid(&vec![0.5, -0.03, 5.0], 1.0, 10_000, Some(&vec![-5.0..5.0, -100.0..100.0, -0.1..0.1]));
 	let mut dataset = DataSet::from_tuples(raw_dataset, (70, 15, 15));
 	let scaler = StandardScaler::new(dataset.training_data());
-	let mut neuron = GeneralNeuron::new(None, None, LogisticMathOperations);
 	scaler.transform_data(dataset.data_mut());
-	neuron.train(dataset.training_data(), 10_000, 0.5);
 
-	println!("weights: {:?}", neuron.weights());
-	println!("bias: {}", neuron.bias());
+	run(&dataset, &scaler, 100, 0.01);
+	run(&dataset, &scaler, 100, 0.1);
+	run(&dataset, &scaler, 1_000, 0.1);
+	run(&dataset, &scaler, 5_000, 0.1);
+	run(&dataset, &scaler, 10_000, 0.1);
+	run(&dataset, &scaler, 10_000, 0.5);
 
-	let (w, b) = scaler.original_neuron(neuron.weights(), neuron.bias());
-	println!("original weights: {:?}", w);
-	println!("original bias: {}\n\n", b);
-
-	println!("training loss: {}", neuron.loss(dataset.training_data()));
-	println!("validation loss: {}", neuron.loss(dataset.validation_data()));
 }
