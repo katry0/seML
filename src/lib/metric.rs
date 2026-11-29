@@ -75,19 +75,20 @@ impl ConfusionMatrix {
 	}
 
 	pub fn roc_auc<T: NumericType, M: NeuronMathOperations<T>>(neuron: &GeneralNeuron<T, M>, dataset: &[DataRow<T, bool>]) -> f64 {
-		let mut positives = Vec::with_capacity(dataset.len());
-		let mut negatives = Vec::with_capacity(dataset.len());
+		let mut positives = Vec::new();
+		let mut negatives = Vec::new();
 		for row in dataset.iter() {
 			if row.result {
 				positives.push(neuron.predict(&row.parameters))
 			} else { negatives.push(neuron.predict(&row.parameters)) }
 		}
-
+		positives.sort_by(|a, b| a.cmp(*b));
+		negatives.sort_by(|a, b| a.cmp(*b));
+		let mut np = 0;
 		let mut score = 0.0;
 		for p in positives.iter() {
-			for n in negatives.iter() {
-				score += if p > n { 1.0 } else if p == n { 0.5 } else { 0.0 };
-			}
+			while *p < negatives[np] && np < negatives.len() { np += 1; }
+			score += if *p > negatives[np] {1.0} else {0.5}
 		}
 		return score / (positives.len() * negatives.len()) as f64;
 	}

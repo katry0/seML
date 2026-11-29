@@ -4,6 +4,7 @@ pub mod metric;
 pub mod neuron;
 pub mod scaler;
 
+use std::cmp::Ordering;
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 
 
@@ -23,6 +24,7 @@ pub trait NumericType:
 		fn from_u8(value: u8) -> Self;
 		fn from_f64(value: f64) -> Self;
 		fn from_usize(value: usize) -> Self;
+		fn cmp(&self, v: Self) -> Ordering;
 	}
 
 macro_rules! impl_numeric {
@@ -41,6 +43,17 @@ macro_rules! impl_numeric {
 				}
 				fn from_u8(value: u8) -> Self {
 					value as Self
+				}
+				fn cmp(&self, v: Self) -> Ordering {
+					match self.partial_cmp(&v) {
+						Some(order) => order,
+						None => match (self != self, v != v) {
+							(true, true) => Ordering::Equal,
+							(true, false) => Ordering::Greater,
+							(false, true) => Ordering::Less,
+							(false, false) => unreachable!(),
+						},
+					}
 				}
 			}
 		)*
