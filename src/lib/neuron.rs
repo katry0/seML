@@ -87,6 +87,7 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 		let mut best = None;
 		let mut best_bias = T::ZERO;
 		let mut lowest_loss = T::ZERO;
+		let mut reference_loss = T::ZERO;
 		let mut since_improvement = 0;
 
 		for epoch in 0..epochs {
@@ -105,8 +106,9 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 				lowest_loss = loss;
 			}
 			else if lowest_loss > loss {
-				if lowest_loss > loss + min_delta {
+				if reference_loss > loss + min_delta {
 					since_improvement = 0;
+					reference_loss = loss;
 				}
 				else { since_improvement += 1 }
 				best = Some(self.weights.clone());
