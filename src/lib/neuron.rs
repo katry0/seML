@@ -70,7 +70,7 @@ impl<T: NumericType, M: NeuronMathOperations<T>> GeneralNeuron<T, M> {
 	pub fn delta_reg(&self, lambda_l1: T, lambda_l2: T) -> Vec<T> {
 		let mut deltas = Vec::with_capacity(self.weights.len());
 		for w in self.weights.iter() {
-			deltas.push(lambda_l2 * *w);
+			deltas.push(lambda_l2 * *w + lambda_l1 * if *w > T::ZERO {*w} else {T::ZERO - *w});
 		}
 		return deltas;
 	}
