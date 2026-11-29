@@ -31,30 +31,34 @@ impl ConfusionMatrix {
 		}
 	}
 
+	pub fn reset(&mut self) {
+		self.t_p = 0;
+		self.t_n = 0;
+		self.f_p = 0;
+		self.f_n = 0;
+	}
+
 	pub fn accuracy(&self) -> f64 {
 		return (self.t_p + self.t_n) as f64 / (self.t_p + self.t_n + self.f_p + self.f_n) as f64;
 	}
 
 	pub fn balanced_accuracy(&self) -> f64 {
-		return (self.recall() + self.specifity()) / 2.0;
+		return (self.recall() + self.specificity()) / 2.0;
 	}
 
 	pub fn precision(&self) -> f64 {
-		if (self.t_p + self.f_p) == 0 {
-			return f64::NAN;
-		}
 		return self.t_p as f64 / (self.t_p + self.f_p) as f64;
 	}
 
 	pub fn false_positive_rate(&self) -> f64 {
-		return 1.0 - self.specifity();
+		return 1.0 - self.specificity();
 	}
 
 	pub fn recall(&self) -> f64 {
 		return self.t_p as f64 / (self.t_p + self.f_n) as f64;
 	}
 
-	pub fn specifity(&self) -> f64 {
+	pub fn specificity(&self) -> f64 {
 		return self.t_n as f64 / (self.t_n + self.f_p) as f64;
 	}
 
@@ -68,5 +72,23 @@ impl ConfusionMatrix {
 			self.f_p as f64 / (self.f_p + self.t_n) as f64,
 			self.t_p as f64 / (self.f_n + self.t_p) as f64,
 		);
+	}
+
+	pub fn roc_auc<T: NumericType, M: NeuronMathOperations<T>>(neuron: &GeneralNeuron<T, M>, dataset: &[DataRow<T, bool>]) -> f64 {
+		let mut positives = Vec::with_capacity(dataset.len());
+		let mut negatives = Vec::with_capacity(dataset.len());
+		for row in dataset.iter() {
+			if row.result {
+				positives.push(neuron.predict(&row.parameters))
+			} else { negatives.push(neuron.predict(&row.parameters)) }
+		}
+
+		let mut score = 0.0;
+		for p in positives.iter() {
+			for n in negatives.iter() {
+				score += if p > n { 1.0 } else if p == n { 0.5 } else { 0.0 };
+			}
+		}
+		return score / (positives.len() * negatives.len()) as f64;
 	}
 }
